@@ -1,0 +1,42 @@
+GS_BIN=maurice
+RS_BIN=main.hex
+
+cd gumstix
+echo [*] Making gumstix bin...
+#make -f gumstix.mk clean
+#make -f gumstix.mk
+#make clean
+make
+
+if [ "$1" = "all" ]; then
+
+cd ../robostix
+echo [*] Making robostix bin...
+make clean
+make
+
+fi
+
+cd ..
+
+if [ -a gumstix/$GS_BIN ]; then
+
+echo [*] GS build succeeded, uploading...
+scp gumstix/$GS_BIN root@gumstix:/tmp/$GS_BIN
+echo [*] done. 
+
+else echo [*] GS build failed;
+
+fi 
+
+if [ "$1" = "all" ]; then
+if [ -a robostix/$RS_BIN ]; then
+
+echo [*] RS build succeeded, uploading...
+scp robostix/$RS_BIN root@gumstix:/tmp/$RS_BIN;
+echo [*] done.
+
+else echo [*] RS build failed;
+
+fi
+fi 

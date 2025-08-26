@@ -1,0 +1,87 @@
+/**
+ * @file
+ * 
+ * Implements action arbitration for all behaviors on the robot.  Plan was to
+ * implement parts of the Distributed Architecture for Mobile Navigation (DAMN)
+ * but we don't really have time for such stuff.  So go with basic priority
+ * biz-naz...
+ */
+#ifndef _ARBITER_H_
+#define _ARBITER_H_
+
+#include "common.h"
+#include "motion.h"
+
+/* 
+ * Motion
+ *
+ * This is sort of tricky business, what level of abstraction from the motor
+ * control do we present to the tasks in the system?  At this point I don't see
+ * anything wrong with a direct mapping to the motion API...  This whole
+ * arbitration thing is a can of worms I don't really want to open.  Task
+ * communication and all sorts of stuff, probably requires some proxy/stub
+ * implementations, ick.  We go the priority route now and leave it at
+ * that... somebody else's thesis/project.
+ */
+
+/**@todo shit, should this just be a way to lock out the motion api to lower
+ * priority tasks?  these forwarding calls don't seem to buy me anything... as
+ * the scope should be larger than just a call, higher priority clients must not
+ * only be able to gain access, they must be able to prohibit access.  can we
+ * just do this with a "soft" semaphore, that is... one which we interact with
+ * using a timeout of 0 (immediate or nothing)  likely!. */
+
+/**
+ * Attempt to gain access to motion API
+ *
+ * @param pri  Task priority 
+ *
+ * @return OK    - success
+ *         BUSY  - already acquired
+ */
+RESULT arb_reserveMotion(uint8 pri); 
+/**
+ * Give up access to motion API
+ *
+ * @return OK    - success
+ *         ERROR - motion API not reserved
+ */
+RESULT arb_releaseMotion(); 
+/**
+ * Forwarding call to allow prioritizaion of effectors
+ * @param pri  Task priority 
+ */
+RESULT arb_moveP(uint8 pri, MOVEMENT mvmt, int8 spd, uint32 duration);
+/**
+ * Forwarding call to allow prioritizaion of effectors
+ * @param pri  Task priority 
+ */
+RESULT arb_moveD(uint8 pri, MOVEMENT mvmt, int8 spd, int32 disp);
+/**
+ * Forwarding call to allow prioritizaion of effectors
+ * @param pri  Task priority 
+ */
+RESULT arb_stop(uint8 pri, BOOL force);
+/**
+ * Forwarding call to allow prioritizaion of effectors
+ * @param pri  Task priority 
+ */
+RESULT arb_returnWaypoint(uint8 pri);
+
+
+/*
+ * Camera
+ */
+
+/** 
+ * @todo how are we going to handle operations on the camera?  will those go
+ * through the arbiter as well?  probably should.  and note the camera is always
+ * a slave on the kbus, so how do we initiate updates from the camera side?
+ * polling?
+ */
+
+
+
+#endif
+
+

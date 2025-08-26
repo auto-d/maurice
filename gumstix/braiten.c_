@@ -1,0 +1,107 @@
+/**
+ * @file
+ *
+ * Implements a Braitenberg vehicle that avoids collisions based on IR input
+ */
+
+#include "common.h"
+#include "utils.h"
+#include "braiten.h"
+#include "motion.h"
+
+#define	KNBSENSORS 15
+#define	KNBMOTORS  2
+#define	KSCALING   400
+#define	KSPEED	   20
+
+/****************************** DATA ********************************************/
+static char* szTaskNameIR = "IR sensor server";
+static char* szTaskNameBr = "Braitenberg vehicle No.3";
+
+/****************************** FORWARD DECLARATIONS ****************************/
+static void infrared(void*);
+static void braitenberg();
+
+/****************************** GLOBAL ******************************************/
+
+/********************************************************************************/
+int startBraiten()
+{
+    RESULT res; 
+
+    res = spawnTask(IRPUBLISH, szTaskNameIR, 800, infrared);
+    if (!FAILED(res))
+    {
+        res = spawnTask(BRAITENBERG, szTaskNameBr, 800, braitenberg);
+    }
+
+    return res;
+}
+
+
+/****************************** LOCAL *******************************************/
+
+/*
+ * This process publishes an association between "IR sens" and a Ptr
+ * on the I.R. values.
+ */
+static void infrared(void* p)
+{
+    int32 status;
+    IRSENSOR *sensor;
+    
+    sensor = sens_get_pointer ();
+    status = tim_define_association ("IR sens", (uint32 *) sensor);
+    if (status < 0)
+    {
+        LOG("It is impossible to generate an IR sens association\r\n");
+    }
+}
+/*
+ * This process implements the Braitenberg vehicle 3 algorithm.
+ */
+static void braitenberg()
+{
+    int32 status;
+    IRSENSOR *sensor;
+    uint32 sensBuf[KNBSENSORS];
+    int i, s, m;
+    int32 potential[KNBMOTORS], speed[KNBMOTORS];
+    int32 matrix[KNBMOTORS][KNBSENSORS] =
+        {
+            {-5, -15, -18, 6, 4, 4, 3, 5},
+            {4, 4, 6, -18, -15, -5, 5, 3}
+        };
+    
+    mot_config_speed_1m (0, 3800, 800, 100);
+    mot_config_speed_1m (1, 3800, 800, 100);
+
+    /* Wait for the IR sens association */
+
+    do
+    {
+        status = tim_find_association ("IR sens");
+    }
+    while (status < 0);
+
+    sensor = (IRSENSOR *) status;
+ 
+    /* Calculate the neuron (potentials x Gain) and add. the initial KSPEED */
+
+    for (;;)
+    {
+        for (i = 0; i < KNBSENSORS; i++)
+            sensBuf[i] = sensor->oProximitySensor[i];
+        for (m = 0; m < KNBMOTORS; m++)
+        {
+            potential[m] = 0;
+            for (s = 0; s < KNBSENSORS; s++)
+            {
+                potential[m] += (matrix[m][s] * (int32) sensBuf[s]);
+            }
+            speed[m] = (potential[m] / KSCALING) + KSPEED;
+        }
+        moveX(speed[0], speed[1]);
+    }
+}
+

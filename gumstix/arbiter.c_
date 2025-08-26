@@ -1,0 +1,57 @@
+/**
+ * @file
+ * 
+ * 
+ */
+#include "arbiter.h"
+#include "utils.h"
+
+/****************************** DATA ********************************************/
+/** The priority of the active task */
+static uint8 activePri; 
+
+/****************************** FORWARD DECLARATIONS ****************************/
+
+/****************************** GLOBAL ******************************************/
+
+/********************************************************************************/
+RESULT arb_moveP(uint8 pri, MOVEMENT mvmt, int8 spd, uint32 duration)
+{
+    RESULT res; 
+    
+    if (pri > activePri)
+    {
+        activePri = pri;
+        moveT(mvmt, spd, duration);
+        res = OK; 
+    }
+    else
+    {
+        /**
+         * @todo What the hell do you do here to not totally screw the bumped
+         * behavior?
+         */
+        res = BUSY;
+    }
+
+    return res; 
+}
+/********************************************************************************/
+RESULT arb_moveD(uint8 pri, MOVEMENT mvmt, int8 spd, int32 disp)
+{
+    return NOT_IMPL;
+}
+/********************************************************************************/
+RESULT arb_stop(uint8 pri, BOOL force)
+{
+    return NOT_IMPL;
+}
+/********************************************************************************/
+RESULT arb_returnWaypoint(uint8 pri)
+{
+    return NOT_IMPL;
+}
+
+
+/****************************** LOCAL *******************************************/
+

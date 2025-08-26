@@ -1,0 +1,15 @@
+/**
+ * @file
+ * 
+ * Declaration of Braitenberg vehicle behavior
+ */
+#ifndef _BRAITEN_H_
+#define _BRAITEN_H_
+
+/**
+ * Start tasks required for braitenberg vehicle behavior
+ */
+int startBraiten();
+
+#endif
+

@@ -1,0 +1,28 @@
+if [ "$1" = "up" ]
+then
+  echo [Stopping eth0]
+  ifdown eth0
+  echo
+  echo [Starting eth0 static]
+  ifup -i /etc/network/interfaces.maurice eth0
+  echo
+  echo [Starting DHCPD]
+  /etc/init.d/dhcp3-server restart
+  echo  
+  echo [Done]
+elif [ "$1" = "down" ] 
+then
+  echo [Stopping DHCPD]
+  /etc/init.d/dhcp3-server stop
+  echo  
+  echo [Stopping eth0]
+  ifdown eth0
+  echo
+  echo [Starting eth0 dynamic]
+  ifup eth0
+  echo
+  echo [Done]
+else
+  echo Usage: $0 [up \| down]
+  echo
+fi
